@@ -213,6 +213,11 @@ end
 --                Negative values darken the color, positive values lighten it
 -- @return The hex color value
 M.change_hex_lightness = function(hex, percent)
+  -- A terminal palette slot (the `terminal` theme) stays as it is
+  if type(hex) == "number" then
+    return hex
+  end
+
   local h, s, l = M.hex2hsl(hex)
   l = l + (percent / 100)
   if l > 1 then
@@ -279,6 +284,12 @@ end
 M.mix = function(first, second, strength)
   if strength == nil then
     strength = 50
+  end
+
+  -- Terminal palette slots (the `terminal` theme) can't be mixed: take the
+  -- color that makes up most of the mix
+  if type(first) == "number" or type(second) == "number" then
+    return strength >= 50 and second or first
   end
 
   local s = strength / 100

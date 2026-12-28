@@ -22,6 +22,12 @@ local term = {
 local result = ""
 
 for i = 0, 15 do
+  -- Without true color (the `terminal` theme's slots), :terminal uses the
+  -- terminal's own colors
+  if type(colors[term[i + 1]]) ~= "string" then
+    break
+  end
+
   result = result .. "vim.g.terminal_color_" .. i .. "='" .. colors[term[i + 1]] .. "' "
 end
 

@@ -139,6 +139,10 @@ M.get_integration = function(name)
   return M.extend_default_hl(highlights, name)
 end
 
+-- A number as a color is a terminal palette slot (the `terminal` theme), which
+-- Nvim takes as `ctermfg`/`ctermbg`
+local slot_keys = { fg = "ctermfg", bg = "ctermbg" }
+
 -- convert table into string
 M.tb_2str = function(tb)
   local result = ""
@@ -148,6 +152,10 @@ M.tb_2str = function(tb)
     local hlopts = ""
 
     for optName, optVal in pairs(v) do
+      if type(optVal) == "number" and slot_keys[optName] then
+        optName = slot_keys[optName]
+      end
+
       local valueInStr = ((type(optVal)) == "boolean" or type(optVal) == "number") and tostring(optVal)
         or '"' .. optVal .. '"'
       hlopts = hlopts .. optName .. "=" .. valueInStr .. ","
@@ -183,7 +191,9 @@ M.compile = function()
     local hl_str = M.tb_2str(M.get_integration(name))
 
     if name == "defaults" then
-      hl_str = "vim.o.tgc=true vim.o.bg='" .. M.get_theme_tb "type" .. "' " .. hl_str
+      -- The `terminal` theme's colors are palette slots, which need true color off
+      local tgc = opts.theme == "terminal" and "vim.o.tgc=false " or "vim.o.tgc=true "
+      hl_str = tgc .. "vim.o.bg='" .. M.get_theme_tb "type" .. "' " .. hl_str
     end
 
     M.str_to_cache(name, hl_str)
