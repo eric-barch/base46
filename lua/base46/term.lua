@@ -22,13 +22,18 @@ local term = {
 local result = ""
 
 for i = 0, 15 do
-  -- Without true color (the `terminal` theme's slots), :terminal uses the
-  -- terminal's own colors
-  if type(colors[term[i + 1]]) ~= "string" then
+  local color = colors[term[i + 1]]
+
+  -- A `terminal` theme color gives its hex, once known
+  if type(color) == "table" then
+    color = color.hex
+  end
+
+  if not color then
     break
   end
 
-  result = result .. "vim.g.terminal_color_" .. i .. "='" .. colors[term[i + 1]] .. "' "
+  result = result .. "vim.g.terminal_color_" .. i .. "='" .. color .. "' "
 end
 
 return result

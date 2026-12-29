@@ -5,9 +5,14 @@ local present1, default_theme = pcall(require, "base46.themes." .. opts.theme)
 local colors = (present1 and default_theme) or require("themes." .. opts.theme)
 
 for name, color in pairs(colors.base_30) do
-  -- A terminal palette slot (the `terminal` theme) stays a number
-  local value = type(color) == "number" and tostring(color) or "'" .. color .. "'"
-  str = str .. name .. "=" .. value .. ","
+  -- A `terminal` theme color gives its hex, once known
+  if type(color) == "table" then
+    color = color.hex
+  end
+
+  if color then
+    str = str .. name .. "='" .. color .. "',"
+  end
 end
 
 str = "return {" .. str .. "}"

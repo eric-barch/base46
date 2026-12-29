@@ -139,8 +139,9 @@ M.get_integration = function(name)
   return M.extend_default_hl(highlights, name)
 end
 
--- A number as a color is a terminal palette slot (the `terminal` theme), which
--- Nvim takes as `ctermfg`/`ctermbg`
+-- A `terminal` theme color is a palette slot and its hex, e.g.
+-- { slot = 4, hex = "#89b4fa" }. The slot becomes `ctermfg`/`ctermbg`, which Nvim
+-- shows with true color off.
 local slot_keys = { fg = "ctermfg", bg = "ctermbg" }
 
 -- convert table into string
@@ -152,13 +153,19 @@ M.tb_2str = function(tb)
     local hlopts = ""
 
     for optName, optVal in pairs(v) do
-      if type(optVal) == "number" and slot_keys[optName] then
-        optName = slot_keys[optName]
+      if type(optVal) == "table" then
+        if optVal.slot and slot_keys[optName] then
+          hlopts = hlopts .. slot_keys[optName] .. "=" .. optVal.slot .. ","
+        end
+
+        optVal = optVal.hex
       end
 
-      local valueInStr = ((type(optVal)) == "boolean" or type(optVal) == "number") and tostring(optVal)
-        or '"' .. optVal .. '"'
-      hlopts = hlopts .. optName .. "=" .. valueInStr .. ","
+      if optVal ~= nil then
+        local valueInStr = ((type(optVal)) == "boolean" or type(optVal) == "number") and tostring(optVal)
+          or '"' .. optVal .. '"'
+        hlopts = hlopts .. optName .. "=" .. valueInStr .. ","
+      end
     end
 
     result = result .. "vim.api.nvim_set_hl(0," .. hlname .. "{" .. hlopts .. "})"
@@ -191,8 +198,9 @@ M.compile = function()
     local hl_str = M.tb_2str(M.get_integration(name))
 
     if name == "defaults" then
-      -- The `terminal` theme's colors are palette slots, which need true color off
-      local tgc = opts.theme == "terminal" and "vim.o.tgc=false " or "vim.o.tgc=true "
+      -- The `terminal` theme leaves true color as Nvim detected it, since its
+      -- highlights have both hex and palette slots
+      local tgc = opts.theme == "terminal" and "" or "vim.o.tgc=true "
       hl_str = tgc .. "vim.o.bg='" .. M.get_theme_tb "type" .. "' " .. hl_str
     end
 

@@ -58,6 +58,13 @@ M.base_16 = {
 
 M.type = "dark"
 
+-- Each color is a pair: its palette slot, and the slot's hex once known
+for _, colors in ipairs { M.base_30, M.base_16 } do
+  for name, slot in pairs(colors) do
+    colors[name] = { slot = slot }
+  end
+end
+
 M = require("base46").override_theme(M, "terminal")
 
 return M
