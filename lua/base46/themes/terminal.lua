@@ -4,7 +4,9 @@
 
 local M = {}
 
-M.base_30 = {
+M.slots = {}
+
+M.slots.base_30 = {
   darker_black = 22, -- base10: file tree, inactive status line
   black = 0, -- base00: editor
   statusline_bg = 18, -- base01
@@ -37,7 +39,7 @@ M.base_30 = {
   purple = 13, -- base17
 }
 
-M.base_16 = {
+M.slots.base_16 = {
   base00 = 0,
   base01 = 18,
   base02 = 19,
@@ -56,17 +58,28 @@ M.base_16 = {
   base0F = 17,
 }
 
--- Each color is a pair: its palette slot, and the hex the terminal last
--- reported for it (see `base46.palette`), once known
-local palette = require("base46.palette").load() or {}
+-- Each color's hex, as the terminal last reported its slot (see
+-- `base46.palette`). Code outside base46 reads these like any theme's, e.g.
+-- NvChad's theme picker. `get_theme_tb` pairs them with their slots.
+local palette = require("base46.palette").load()
 
-for _, colors in ipairs { M.base_30, M.base_16 } do
-  for name, slot in pairs(colors) do
-    colors[name] = { slot = slot, hex = palette[slot] }
+if palette then
+  M.base_30, M.base_16 = {}, {}
+
+  for tb, slots in pairs(M.slots) do
+    for name, slot in pairs(slots) do
+      M[tb][name] = palette[slot]
+    end
   end
-end
 
-M.type = palette[0] and not require("base46.palette").is_dark(palette[0]) and "light" or "dark"
+  M.type = require("base46.palette").is_dark(palette[0]) and "dark" or "light"
+else
+  -- Until the terminal has answered once
+  local onedark = require "base46.themes.onedark"
+
+  M.base_30, M.base_16 = vim.deepcopy(onedark.base_30), vim.deepcopy(onedark.base_16)
+  M.type = "dark"
+end
 
 M = require("base46").override_theme(M, "terminal")
 

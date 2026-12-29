@@ -49,13 +49,23 @@ M.get_theme_tb = function(type)
   local present1, default_theme = pcall(require, "base46.themes." .. name)
   local present2, user_theme = pcall(require, "themes." .. name)
 
-  if present1 then
-    return default_theme[type]
-  elseif present2 then
-    return user_theme[type]
-  else
-    error "No such theme!"
+  local theme = (present1 and default_theme) or (present2 and user_theme) or error "No such theme!"
+
+  -- The `terminal` theme pairs each color's hex with its palette slot, e.g.
+  -- { slot = 4, hex = "#89b4fa" }
+  local slots = theme.slots and theme.slots[type]
+
+  if slots then
+    local colors = {}
+
+    for name, slot in pairs(slots) do
+      colors[name] = { slot = slot, hex = theme[type][name] }
+    end
+
+    return colors
   end
+
+  return theme[type]
 end
 
 M.merge_tb = function(...)
