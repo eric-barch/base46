@@ -1,6 +1,9 @@
 local M = {}
 local g = vim.g
 local opts = require("nvconfig").base46
+
+-- Also set in plugin/base46.lua, which hasn't run yet when a build hook requires this
+vim.g.base46_cache = vim.g.base46_cache or vim.fn.stdpath "data" .. "/base46/"
 local cache_path = vim.g.base46_cache
 
 local function tbval_index(tb, val)
